@@ -1,0 +1,98 @@
+{
+  "info": {
+    "name": "Krikbuzz Live API",
+    "description": "Contract requests for the live match centre. Sign up before protected requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('health contract', function () {",
+          "  pm.response.to.have.status(200);",
+          "  pm.expect(pm.response.json()).to.eql({ status: 'ok' });",
+          "});"
+        ]}
+      }]
+    },
+    {
+      "name": "Sign up fan",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"{{name}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}" },
+        "url": "{{baseUrl}}/auth/signup"
+      },
+      "event": [{
+        "listen": "test",
+        "script": { "type": "text/javascript", "exec": [
+          "pm.test('fan signup returns a token', function () {",
+          "  pm.response.to.have.status(201);",
+          "  const result = pm.response.json();",
+          "  pm.expect(result.user.role).to.eql('fan');",
+          "  pm.environment.set('token', result.token);",
+          "  pm.environment.set('userId', result.user._id);",
+          "});"
+        ]}
+      }]
+    },
+    {
+      "name": "List matches",
+      "request": { "method": "GET", "url": "{{baseUrl}}/matches" }
+    },
+    {
+      "name": "Read ball replay",
+      "request": { "method": "GET", "url": "{{baseUrl}}/matches/{{matchId}}/balls?since={{since}}" }
+    },
+    {
+      "name": "Predict next over",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"innings\": {{innings}},\n  \"over\": {{over}},\n  \"bucket\": \"{{bucket}}\"\n}" },
+        "url": "{{baseUrl}}/matches/{{matchId}}/predictions"
+      }
+    },
+    {
+      "name": "Leaderboard",
+      "request": { "method": "GET", "url": "{{baseUrl}}/matches/{{matchId}}/leaderboard" }
+    },
+    {
+      "name": "Post chat",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"text\": \"{{chatText}}\"\n}" },
+        "url": "{{baseUrl}}/matches/{{matchId}}/chat"
+      }
+    },
+    {
+      "name": "Ask match",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"question\": \"Who is the top scorer?\"\n}" },
+        "url": "{{baseUrl}}/matches/{{matchId}}/ask"
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "matchId", "value": "demo" },
+    { "key": "since", "value": "0" },
+    { "key": "name", "value": "Krikbuzz Fan" },
+    { "key": "email", "value": "fan@example.test" },
+    { "key": "password", "value": "ChangeMeBeforeUse!26" },
+    { "key": "innings", "value": "1" },
+    { "key": "over", "value": "0" },
+    { "key": "bucket", "value": "6-10" },
+    { "key": "chatText", "value": "What a great shot!" }
+  ]
+}
